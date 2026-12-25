@@ -1,0 +1,30 @@
+---
+- name: Install Docker on DataOps VM
+  hosts: dataops_servers
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Update apt package cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Install Docker
+      ansible.builtin.apt:
+        name:
+          - docker.io
+          - docker-compose-v2
+        state: present
+
+    - name: Ensure Docker service is running
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Add remote user to Docker group
+      ansible.builtin.user:
+        name: "{{ ansible_user | default(ansible_ssh_user) }}"
+        groups: docker
+        append: true

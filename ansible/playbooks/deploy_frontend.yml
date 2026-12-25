@@ -1,0 +1,24 @@
+---
+- name: Transfer React frontend to GCP VM
+  hosts: dataops_servers
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Create application directory
+      ansible.builtin.file:
+        path: /opt/data-ops-frontend
+        state: directory
+        mode: "0755"
+
+    - name: Transfer frontend archive
+      ansible.builtin.copy:
+        src: /tmp/data-ops-frontend.tar.gz
+        dest: /tmp/data-ops-frontend.tar.gz
+        mode: "0644"
+
+    - name: Extract frontend archive
+      ansible.builtin.unarchive:
+        src: /tmp/data-ops-frontend.tar.gz
+        dest: /opt/data-ops-frontend/
+        remote_src: true
